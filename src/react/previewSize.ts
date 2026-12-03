@@ -14,16 +14,19 @@ export function pickPreviewSize(
   available: readonly string[],
   opts?: { allowLarge?: boolean },
 ): PreviewSize | null {
-  const have = ORDER.map((s, i) => ({ s, i })).filter(({ s }) => available.includes(s));
-  if (have.length === 0) return null;
   const px = cssWidth * (dpr > 0 ? dpr : 1);
   let want = px <= 360 ? 0 : px <= 800 ? 1 : 2;
   if (opts?.allowLarge === false) want = Math.min(want, 1);
-  let best = have[0]!;
-  for (const h of have) {
-    const d = Math.abs(h.i - want);
-    const bd = Math.abs(best.i - want);
-    if (d < bd || (d === bd && h.i > best.i)) best = h;
+  let best: PreviewSize | null = null;
+  let distance = Infinity;
+  // Visit larger previews first so equal distances retain the sharper one.
+  for (let i = ORDER.length - 1; i >= 0; i--) {
+    const size = ORDER[i]!;
+    const nextDistance = Math.abs(i - want);
+    if (nextDistance < distance && available.includes(size)) {
+      best = size;
+      distance = nextDistance;
+    }
   }
-  return best.s;
+  return best;
 }
