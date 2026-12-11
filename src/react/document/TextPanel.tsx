@@ -30,7 +30,7 @@ export function TextPanel({ text, onCopy }: { text: string | null | undefined; o
 export function useCopyNotice(): { notice: string | null; copyError: string | null; copy(text: string): Promise<void> } {
   const [notice, setNotice] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = useCallback(async (text: string) => {
     const ok = await copyText(text);
